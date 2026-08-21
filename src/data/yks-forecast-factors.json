@@ -1,0 +1,89 @@
+{
+  "version": "2026.1",
+  "targetYear": 2026,
+  "dataSources": {
+    "programHistory": "https://yokatlas.yok.gov.tr/api/tercih-kilavuz/search",
+    "preferenceIntensityDefinition": "https://basin.yok.gov.tr/AciklamaBelgeleri/2019/YOK_Atlas_a_iki_yeni_modul-meslek-atlasi.pdf",
+    "preferenceIntensityFallback": "Güncel YÖK API kaydında kontenjan başına tercih eden aday alanı yoksa yalnız son yıl doluluğu vekil olarak kullanılır; bölüm popülaritesi yeterli sayıdaki aynı birim grubu programının medyan sıralama eğiliminden ayrı hesaplanır."
+  },
+  "momentumWeights": {
+    "2023": 0.1,
+    "2024": 0.3,
+    "2025": 0.6
+  },
+  "examDifficulty": {
+    "method": "ÖSYM'nin son sınıf adayları için yayımladığı test ortalamaları, puan türünün TYT ve AYT/YDT bileşimiyle normalize edilip 2022-2025 ortalamasına bölündü. 1'in altı daha zor, üstü daha kolay dağılımı gösterir; başarı sırası göreli olduğu için hedef katsayı tahmine düşük esneklikle uygulanır.",
+    "rankElasticity": 0.25,
+    "years": {
+      "2022": {
+        "factorByScoreType": {
+          "TYT": 0.9718,
+          "SAY": 0.9998,
+          "EA": 1.0407,
+          "SÖZ": 1.0338,
+          "DİL": 1.0351
+        },
+        "source": "https://dokuman.osym.gov.tr/pdfdokuman/2022/YKS/sayisalbilgiler18072022.pdf"
+      },
+      "2023": {
+        "factorByScoreType": {
+          "TYT": 0.9804,
+          "SAY": 1.0097,
+          "EA": 0.9717,
+          "SÖZ": 0.9526,
+          "DİL": 1.0272
+        },
+        "source": "https://dokuman.osym.gov.tr/pdfdokuman/2023/YKS/sayisalbilgiler20072023.pdf"
+      },
+      "2024": {
+        "factorByScoreType": {
+          "TYT": 1.014,
+          "SAY": 0.9544,
+          "EA": 0.9806,
+          "SÖZ": 1.0247,
+          "DİL": 0.9736
+        },
+        "source": "https://dokuman.osym.gov.tr/pdfdokuman/2024/YKS/sayisalbilgiler16072024.pdf"
+      },
+      "2025": {
+        "factorByScoreType": {
+          "TYT": 1.0339,
+          "SAY": 1.0362,
+          "EA": 1.0069,
+          "SÖZ": 0.9889,
+          "DİL": 0.9641
+        },
+        "source": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/sayisalbilgiler_tayd21072025.pdf"
+      },
+      "2026": {
+        "factorByScoreType": {
+          "TYT": 0.98,
+          "SAY": 0.98,
+          "EA": 0.98,
+          "SÖZ": 0.98,
+          "DİL": 0.98
+        },
+        "source": "user-default"
+      }
+    }
+  },
+  "popularity": {
+    "risingThreshold": 0.03,
+    "fallingThreshold": -0.03,
+    "minimumPeerCount": 5,
+    "risingIndex": 1.2,
+    "stableIndex": 1,
+    "fallingIndex": 0.8
+  },
+  "preferenceIntensity": {
+    "referenceCandidatesPerSeat": 8,
+    "highLowRatio": 3
+  },
+  "fallbackRankByScoreType": {
+    "TYT": 800000,
+    "SAY": 150000,
+    "EA": 250000,
+    "SÖZ": 400000,
+    "DİL": 70000
+  }
+}
