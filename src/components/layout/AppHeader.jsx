@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "../../context/AppContext";
@@ -83,22 +84,18 @@ export default function AppHeader() {
             onClick={closeMobile}
             style={{ display: "flex", alignItems: "center", gap: "0.75rem", textDecoration: "none", flexShrink: 0 }}
           >
-            <div
+            <Image
+              src="/logo.svg"
+              alt="YÖK Asist"
+              width={32}
+              height={32}
               style={{
                 width: "2rem",
                 height: "2rem",
                 borderRadius: "var(--radius-md)",
-                background: "linear-gradient(135deg, hsl(200 75% 52%) 0%, hsl(252 68% 58%) 100%)",
-                display: "grid",
-                placeItems: "center",
                 flexShrink: 0,
-                boxShadow: "0 2px 8px rgba(56,189,248,0.3)",
               }}
-            >
-              <svg viewBox="0 0 16 16" fill="white" className="size-3.5" aria-hidden="true">
-                <path d="M8 1 L14 4.5 L14 11.5 L8 15 L2 11.5 L2 4.5 Z" fillOpacity="0.9" />
-              </svg>
-            </div>
+            />
             <div>
               <span
                 style={{
