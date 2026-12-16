@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { XIcon } from "../ui/Icons";
 
 export default function Modal({ open, title, subtitle, onClose, children, wide = false }) {
   useEffect(() => {
@@ -16,72 +17,23 @@ export default function Modal({ open, title, subtitle, onClose, children, wide =
     <div
       role="presentation"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        display: "flex",
-        alignItems: "flex-end",
-        justifyContent: "center",
-        background: "rgba(7, 9, 15, 0.85)",
-        backdropFilter: "blur(12px)",
-        padding: "0",
-      }}
-      className="sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-6"
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          maxHeight: "92dvh",
-          width: "100%",
-          maxWidth: wide ? "56rem" : "40rem",
-          overflow: "hidden",
-          background: "var(--bg-surface)",
-          border: "1px solid var(--border-soft)",
-          boxShadow: "0 24px 80px rgba(0,0,0,0.8)",
-          borderTopLeftRadius: "var(--radius-2xl)",
-          borderTopRightRadius: "var(--radius-2xl)",
-        }}
-        className="sm:rounded-2xl"
+        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] border border-[var(--border-strong)] bg-[var(--bg-surface)] sm:rounded-[var(--radius-xl)] ${
+          wide ? "max-w-[56rem]" : "max-w-[40rem]"
+        }`}
       >
-        {/* Header */}
-        <header
-          style={{
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            borderBottom: "1px solid var(--border-subtle)",
-            background: "var(--bg-elevated)",
-            padding: "1.125rem 1.5rem",
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <h2
-              style={{
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: "var(--text-primary)",
-                letterSpacing: "-0.02em",
-                lineHeight: 1.3,
-              }}
-            >
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold leading-snug text-[var(--text-primary)]">
               {title}
             </h2>
             {subtitle && (
-              <p
-                style={{
-                  marginTop: "0.25rem",
-                  fontSize: "0.75rem",
-                  fontWeight: 500,
-                  color: "var(--text-accent)",
-                }}
-              >
+              <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
                 {subtitle}
               </p>
             )}
@@ -90,30 +42,13 @@ export default function Modal({ open, title, subtitle, onClose, children, wide =
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            style={{
-              flexShrink: 0,
-              width: "2rem",
-              height: "2rem",
-              display: "grid",
-              placeItems: "center",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border-soft)",
-              background: "var(--bg-overlay)",
-              color: "var(--text-muted)",
-              fontSize: "1.125rem",
-              lineHeight: 1,
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-            }}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-raised)] text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            ×
+            <XIcon />
           </button>
         </header>
 
-        {/* Body */}
-        <div style={{ overflowY: "auto", padding: "1.5rem" }}>
-          {children}
-        </div>
+        <div className="overflow-y-auto p-5 sm:p-6">{children}</div>
       </section>
     </div>
   );

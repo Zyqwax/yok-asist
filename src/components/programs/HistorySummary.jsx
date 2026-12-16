@@ -12,14 +12,8 @@ function ChangeArrow({ current, previous, lowerIsBetter = false }) {
   const improved = lowerIsBetter ? current < previous : current > previous;
   return (
     <span
-      style={{
-        marginLeft: "0.375rem",
-        display: "inline-flex",
-        alignItems: "center",
-        fontSize: "0.75rem",
-        fontWeight: 700,
-        color: improved ? "var(--success-text)" : "var(--danger-text)",
-      }}
+      className="ml-1.5 inline-flex items-center text-xs font-medium"
+      style={{ color: improved ? "var(--success-text)" : "var(--danger-text)" }}
       title={improved ? "Önceki yıla göre iyileşti" : "Önceki yıla göre geriledi"}
       aria-label={improved ? "İyileşti" : "Geriledi"}
     >
@@ -30,21 +24,14 @@ function ChangeArrow({ current, previous, lowerIsBetter = false }) {
 
 export default function HistorySummary({ program }) {
   return (
-    <div
-      style={{
-        overflow: "hidden",
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--border-subtle)",
-        background: "var(--bg-elevated)",
-      }}
-    >
-      <table className="data-table" style={{ minWidth: "34rem" }}>
+    <div className="surface-elevated overflow-x-auto">
+      <table className="data-table min-w-[32rem]">
         <thead>
           <tr>
-            <th style={{ textAlign: "center" }}>Yıl</th>
-            <th style={{ textAlign: "right" }}>Taban Puan</th>
-            <th style={{ textAlign: "right" }}>Başarı Sırası</th>
-            <th style={{ textAlign: "right" }}>Kontenjan</th>
+            <th>Yıl</th>
+            <th className="text-right">Taban puan</th>
+            <th className="text-right">Başarı sırası</th>
+            <th className="text-right">Kontenjan</th>
           </tr>
         </thead>
         <tbody>
@@ -55,20 +42,21 @@ export default function HistorySummary({ program }) {
             const prevRank = offset < 3 ? rankAt(program, offset + 1) : null;
             const quota = historicalQuotaAt(program, offset);
             const prevQuota = offset < 3 ? historicalQuotaAt(program, offset + 1) : null;
+
             return (
               <tr key={offset}>
-                <td style={{ textAlign: "center", color: "var(--text-secondary)", fontWeight: 500 }}>
+                <td className="font-mono-num font-medium text-[var(--text-primary)]">
                   {placementYearOf(program, offset)}
                 </td>
-                <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
+                <td className="font-mono-num text-right whitespace-nowrap text-[var(--text-secondary)]">
                   {fmtScore(score)}
                   <ChangeArrow current={score} previous={prevScore} />
                 </td>
-                <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--primary-300)", fontWeight: 600 }}>
+                <td className="font-mono-num text-right whitespace-nowrap font-medium text-[var(--accent-text)]">
                   {fmtInt(rank)}
                   <ChangeArrow current={rank} previous={prevRank} lowerIsBetter />
                 </td>
-                <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
+                <td className="font-mono-num text-right whitespace-nowrap text-[var(--text-secondary)]">
                   {fmtInt(quota)}
                   <ChangeArrow current={quota} previous={prevQuota} />
                 </td>

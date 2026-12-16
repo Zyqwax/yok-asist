@@ -16,19 +16,12 @@ import {
   scoreAt,
   uniOf,
 } from "../../lib/program-utils";
+import { AlertIcon, SearchIcon, SlidersIcon } from "../ui/Icons";
 import FilterPanel from "./FilterPanel";
 import ProgramDetailModal from "./ProgramDetailModal";
 import ProgramResults from "./ProgramResults";
 
 const FILTERS_KEY = "yokTercih.programFilters.v1";
-
-const statusToneStyle = {
-  info:    { borderColor: "var(--info-border)",    background: "var(--info-bg)",    color: "var(--info-text)" },
-  success: { borderColor: "var(--success-border)", background: "var(--success-bg)", color: "var(--success-text)" },
-  warn:    { borderColor: "var(--warning-border)", background: "var(--warning-bg)", color: "var(--warning-text)" },
-  error:   { borderColor: "var(--danger-border)",  background: "var(--danger-bg)",  color: "var(--danger-text)" },
-};
-
 
 export default function ProgramExplorer() {
   const { profile, preferences, ready, togglePreference } = useApp();
@@ -50,10 +43,11 @@ export default function ProgramExplorer() {
     type: "info",
     text: "YÖK program verileri yükleniyor…",
   });
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailProgram, setDetailProgram] = useState(null);
   const initialized = useRef(false);
   const quickSearchUsed = useRef(false);
+
   const initializeData = useEffectEvent((initialFilters, initialPrograms, initialCities) => {
     loadLookups();
     search(0, initialFilters, initialPrograms, initialCities);
@@ -72,8 +66,14 @@ export default function ProgramExplorer() {
     });
     return [...unique.values()];
   };
+
   const programOptions = useMemo(
-    () => lookupOptions(lookups.programs, ["birimGrupAdi", "birim_grup_adi"], ["birimGrupId", "birim_grup_id"]),
+    () =>
+      lookupOptions(
+        lookups.programs,
+        ["birimGrupAdi", "birim_grup_adi"],
+        ["birimGrupId", "birim_grup_id"],
+      ),
     [lookups.programs],
   );
   const cityOptions = useMemo(
@@ -81,12 +81,21 @@ export default function ProgramExplorer() {
     [lookups.cities],
   );
   const universityOptions = useMemo(
-    () => lookupOptions(lookups.universities, ["universiteAdi", "universite_adi"], ["universiteId", "universite_id"]),
+    () =>
+      lookupOptions(
+        lookups.universities,
+        ["universiteAdi", "universite_adi"],
+        ["universiteId", "universite_id"],
+      ),
     [lookups.universities],
   );
   const languageOptions = useMemo(
     () =>
-      lookupOptions(lookups.languages, ["ogrenimDiliAdi", "ogrenim_dili_adi"], ["ogrenimDiliId", "ogrenim_dili_id"]),
+      lookupOptions(
+        lookups.languages,
+        ["ogrenimDiliAdi", "ogrenim_dili_adi"],
+        ["ogrenimDiliId", "ogrenim_dili_id"],
+      ),
     [lookups.languages],
   );
 
@@ -98,9 +107,8 @@ export default function ProgramExplorer() {
       stored = JSON.parse(localStorage.getItem(FILTERS_KEY));
     } catch {}
 
-    const storedFilters = stored?.filters && typeof stored.filters === "object"
-      ? stored.filters
-      : {};
+    const storedFilters =
+      stored?.filters && typeof stored.filters === "object" ? stored.filters : {};
     const initialFilters = Object.fromEntries(
       Object.keys(emptyFilters).map((key) => [
         key,
@@ -184,22 +192,25 @@ export default function ProgramExplorer() {
   }
 
   const setFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
+
   const addSelection = (kind) => {
-    const isProgram = kind === "program",
-      input = filters[kind].trim(),
-      options = isProgram ? programOptions : cityOptions;
+    const isProgram = kind === "program";
+    const input = filters[kind].trim();
+    const options = isProgram ? programOptions : cityOptions;
     if (!input) return;
     const found =
       options.find((item) => normalized(item.name) === normalized(input)) ||
       options.find((item) => normalized(item.name).includes(normalized(input)));
-    if (!found)
+    if (!found) {
       return setMessage({
         type: "warn",
         text: `“${input}” için eşleşme bulunamadı.`,
       });
+    }
     const list = isProgram ? selectedPrograms : selectedCities;
-    if (!list.some((item) => String(item.id) === String(found.id)))
+    if (!list.some((item) => String(item.id) === String(found.id))) {
       (isProgram ? setSelectedPrograms : setSelectedCities)([...list, found]);
+    }
     setFilter(kind, "");
   };
 
@@ -213,15 +224,16 @@ export default function ProgramExplorer() {
     setLoading(true);
     setMessage({
       type: "info",
-      text: forceRefresh ? "YÖK verileri yeniden sorgulanıyor…" : "Canlı YÖK verileri kontrol ediliyor…",
+      text: forceRefresh ? "YÖK verileri yeniden sorgulanıyor…" : "YÖK verileri kontrol ediliyor…",
     });
     try {
       const query = normalized(activeFilters.query.trim());
       const exact = (items) => items.filter((item) => normalized(item.name) === query);
-      const partial = (items) => items.filter((item) => normalized(item.name).includes(query)).slice(0, 100);
-      let quickPrograms = [],
-        quickCities = [],
-        quickUniversities = [];
+      const partial = (items) =>
+        items.filter((item) => normalized(item.name).includes(query)).slice(0, 100);
+      let quickPrograms = [];
+      let quickCities = [];
+      let quickUniversities = [];
       if (query) {
         if (exact(cityOptions).length) quickCities = exact(cityOptions);
         else if (exact(programOptions).length) quickPrograms = exact(programOptions);
@@ -230,7 +242,9 @@ export default function ProgramExplorer() {
         else if (partial(universityOptions).length) quickUniversities = partial(universityOptions);
         else quickCities = partial(cityOptions);
       }
-      const programIds = [...new Set([...activePrograms, ...quickPrograms].map((item) => Number(item.id)))];
+      const programIds = [
+        ...new Set([...activePrograms, ...quickPrograms].map((item) => Number(item.id))),
+      ];
       const cityIds = [...new Set([...activeCities, ...quickCities].map((item) => Number(item.id)))];
       const universityIds = [...new Set(quickUniversities.map((item) => Number(item.id)))];
       const requestBody = {
@@ -267,13 +281,13 @@ export default function ProgramExplorer() {
       setPage(targetPage);
       const guideYear = Number(data.yil || data.content?.[0]?.yil || new Date().getFullYear());
       const sourceText = cached?.savedAt
-        ? `Tarayıcı önbelleği: ${cacheTime(cached.savedAt)}.`
+        ? `Tarayıcı önbelleği (${cacheTime(cached.savedAt)})`
         : data.cacheStatus === "hit"
-          ? "Geçici sunucu önbelleği kullanıldı."
-          : "Veriler YÖK API'den alındı.";
+          ? "Sunucu önbelleği"
+          : "Canlı YÖK API";
       setMessage({
         type: "success",
-        text: `${fmtInt(data.totalElements ?? 0)} program bulundu. ${sourceText} ${guideYear} kılavuzu; sıralama ve taban puanlar ${guideYear - 1} yerleştirmesine aittir.`,
+        text: `${sourceText} · ${guideYear} kılavuzu ve yerleştirme verileri`,
       });
     } catch (error) {
       setPrograms([]);
@@ -290,6 +304,7 @@ export default function ProgramExplorer() {
     await loadLookups(true);
     await search(page, filters, selectedPrograms, selectedCities, true);
   };
+
   const resetFilters = () => {
     const next = { ...emptyFilters, scoreType: profile.scoreType };
     setFilters(next);
@@ -297,31 +312,113 @@ export default function ProgramExplorer() {
     setSelectedCities([]);
     search(0, next, [], []);
   };
+
   const handleToggle = (program) => {
     const result = togglePreference(program);
     if (!result.ok) setMessage({ type: "warn", text: result.message });
   };
+
   const visiblePrograms = useMemo(
     () =>
       programs.filter((program) => {
         const haystack = normalized(
-          [programOf(program), uniOf(program), cityOf(program), facultyOf(program), codeOf(program)].join(" "),
+          [
+            programOf(program),
+            uniOf(program),
+            cityOf(program),
+            facultyOf(program),
+            codeOf(program),
+          ].join(" "),
         );
         const queryTokens = normalized(filters.query).split(/\s+/).filter(Boolean);
-        if (queryTokens.length && !queryTokens.every((token) => haystack.includes(token))) return false;
-        if (filters.minScore && (scoreAt(program) ?? -Infinity) < Number(filters.minScore)) return false;
-        if (filters.maxScore && (scoreAt(program) ?? Infinity) > Number(filters.maxScore)) return false;
-        if (filters.language && !normalized(languageOf(program)).includes(normalized(filters.language))) return false;
+        if (queryTokens.length && !queryTokens.every((token) => haystack.includes(token))) {
+          return false;
+        }
+        if (filters.minScore && (scoreAt(program) ?? -Infinity) < Number(filters.minScore)) {
+          return false;
+        }
+        if (filters.maxScore && (scoreAt(program) ?? Infinity) > Number(filters.maxScore)) {
+          return false;
+        }
+        if (
+          filters.language &&
+          !normalized(languageOf(program)).includes(normalized(filters.language))
+        ) {
+          return false;
+        }
         return true;
       }),
     [programs, filters.query, filters.minScore, filters.maxScore, filters.language],
   );
 
+  const activeFilterCount =
+    selectedPrograms.length +
+    selectedCities.length +
+    [
+      filters.scoreType,
+      filters.degree,
+      filters.uniType,
+      filters.language,
+      filters.minRank,
+      filters.maxRank,
+    ].filter(Boolean).length;
+
+  const isAlert = message.type === "error" || message.type === "warn";
+
   return (
-    <main style={{ maxWidth: "1600px", margin: "0 auto", padding: "1.5rem 1.25rem" }} className="sm:px-6 lg:px-8 lg:py-8">
+    <main className="hero-spotlight mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
+            Programlar
+          </h1>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {isAlert ? "YÖK Atlas verileri" : message.text}
+          </p>
+        </div>
+
+        <div className="font-mono-num inline-flex w-fit items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)]">
+          <span className="font-semibold text-[var(--accent-text)]">
+            {fmtInt(visiblePrograms.length)}
+          </span>
+          <span>gösteriliyor · toplam</span>
+          <span className="font-semibold text-[var(--text-primary)]">
+            {fmtInt(pageData.totalElements ?? 0)}
+          </span>
+        </div>
+      </header>
+
+      <div className="surface mb-4 flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input
+            value={filters.query}
+            onChange={(event) => setFilter("query", event.target.value)}
+            placeholder="Program, üniversite, şehir veya ÖSYM kodu"
+            className="pl-9"
+          />
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((current) => !current)}
+          className={`btn-secondary shrink-0 justify-between sm:justify-center ${
+            filtersOpen ? "border-[var(--accent-border)] text-[var(--text-primary)]" : ""
+          }`}
+        >
+          <SlidersIcon size={15} />
+          <span>Filtreler</span>
+          {activeFilterCount > 0 && (
+            <span className="font-mono-num rounded-[var(--radius-xs)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] text-[var(--accent-text)]">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+      </div>
+
       <FilterPanel
         open={filtersOpen}
-        onToggle={() => setFiltersOpen(!filtersOpen)}
         filters={filters}
         setFilter={setFilter}
         selectedPrograms={selectedPrograms}
@@ -332,74 +429,19 @@ export default function ProgramExplorer() {
         cityOptions={cityOptions}
         languageOptions={languageOptions}
         addSelection={addSelection}
-        preferenceCount={preferences.length}
         onReset={resetFilters}
         onApply={() => search(0)}
       />
 
-      {/* Status bar */}
-      <div
-        className="status-bar"
-        style={{
-          marginBottom: "1rem",
-          ...(statusToneStyle[message.type] || statusToneStyle.info),
-        }}
-      >
-        {message.text}
-      </div>
-
-      {/* Search + count */}
-      <div
-        style={{
-          marginBottom: "1rem",
-          display: "grid",
-          gap: "0.75rem",
-          borderRadius: "var(--radius-xl)",
-          border: "1px solid var(--border-subtle)",
-          background: "var(--bg-surface)",
-          padding: "0.875rem 1.25rem",
-          alignItems: "center",
-        }}
-        className="lg:grid-cols-[minmax(20rem,1fr)_auto]"
-      >
-        <div style={{ position: "relative" }}>
-          <span
-            style={{
-              position: "absolute",
-              left: "0.875rem",
-              top: "50%",
-              transform: "translateY(-50%)",
-              fontSize: "1.125rem",
-              color: "var(--primary-300)",
-              pointerEvents: "none",
-              lineHeight: 1,
-            }}
-          >
-            ⌕
-          </span>
-          <input
-            value={filters.query}
-            onChange={(e) => setFilter("query", e.target.value)}
-            placeholder="Program, üniversite, şehir veya ÖSYM kodu ara…"
-            style={{ paddingLeft: "2.25rem", fontSize: "0.9375rem" }}
-          />
+      {isAlert && (
+        <div
+          role={message.type === "error" ? "alert" : "status"}
+          className={`status-bar mb-4 ${message.type}`}
+        >
+          <AlertIcon size={16} />
+          <span>{message.text}</span>
         </div>
-        <div style={{ whiteSpace: "nowrap" }}>
-          <h2
-            style={{
-              fontSize: "0.9375rem",
-              fontWeight: 700,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            Programlar
-          </h2>
-          <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-            {visiblePrograms.length} gösteriliyor &middot; toplam {fmtInt(pageData.totalElements ?? 0)}
-          </span>
-        </div>
-      </div>
+      )}
 
       <ProgramResults
         programs={visiblePrograms}
@@ -412,7 +454,13 @@ export default function ProgramExplorer() {
         pageData={pageData}
         onPage={(target) => search(target)}
       />
-      <ProgramDetailModal key={codeOf(detailProgram)} program={detailProgram} onClose={() => setDetailProgram(null)} onMessage={setMessage} />
+
+      <ProgramDetailModal
+        key={codeOf(detailProgram)}
+        program={detailProgram}
+        onClose={() => setDetailProgram(null)}
+        onMessage={setMessage}
+      />
     </main>
   );
 }

@@ -18,15 +18,19 @@ export const scoreAt = (program, offset = 0) => positiveNum(pick(program, offset
 export const quotaAt = (program, offset = 0) => num(pick(program, offset ? `kontenjan${offset}` : "kontenjan", offset ? `kontenjan_${offset}` : "kontenjan"));
 const sumAvailable = (...values) => { const available = values.map(num).filter((value) => value !== null); return available.length ? available.reduce((total, value) => total + value, 0) : null; };
 export const historicalQuotaAt = (program, offset = 0) => {
-  const suffix = offset + 1;
-  return sumAvailable(pick(program, `gk${suffix}`), pick(program, `obk${suffix}`));
+  if (offset === 0) {
+    return sumAvailable(pick(program, "kontenjan", "gk"), pick(program, "kontenjanObs", "obk"));
+  }
+  return sumAvailable(pick(program, `gk${offset}`), pick(program, `obk${offset}`));
 };
 export const placedAt = (program, offset = 0) => {
-  const suffix = offset + 1;
-  return sumAvailable(pick(program, `gkY${suffix}`), pick(program, `obkY${suffix}`));
+  if (offset === 0) {
+    return sumAvailable(pick(program, "gkY"), pick(program, "obkY"));
+  }
+  return sumAvailable(pick(program, `gkY${offset}`), pick(program, `obkY${offset}`));
 };
 export const guideYearOf = (program) => Number(pick(program, "yil") || new Date().getFullYear());
-export const placementYearOf = (program, offset = 0) => guideYearOf(program) - 1 - offset;
+export const placementYearOf = (program, offset = 0) => guideYearOf(program) - offset;
 export const fmtInt = (value) => value == null ? "—" : new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(value);
 export const fmtScore = (value) => value == null ? "—" : new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
 export const normalized = (value = "") => String(value ?? "").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");

@@ -1,201 +1,142 @@
 "use client";
 
 import { useApp } from "../../context/AppContext";
-
-function Section({ children }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.5rem",
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--border-subtle)",
-        background: "var(--bg-elevated)",
-        padding: "1.125rem 1.25rem",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
+import { CheckIcon } from "../ui/Icons";
 
 export default function ProfilePageContent() {
   const { profile, saveProfile } = useApp();
 
   return (
-    <main
-      style={{ maxWidth: "72rem", margin: "0 auto", padding: "1.5rem 1.25rem" }}
-      className="sm:px-6 lg:px-8 lg:py-8"
-    >
-      {/* Header */}
-      <header className="page-header sm:flex-row sm:items-center" style={{ marginBottom: "1.5rem" }}>
+    <main className="hero-spotlight mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="badge">Aday Bilgileri</span>
-          <h1
-            style={{
-              marginTop: "0.75rem",
-              fontSize: "1.625rem",
-              fontWeight: 700,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.03em",
-              lineHeight: 1.2,
-            }}
-            className="sm:text-3xl"
-          >
-            Aday Profilim
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
+            Aday profilim
           </h1>
-          <p
-            style={{
-              marginTop: "0.5rem",
-              fontSize: "0.875rem",
-              lineHeight: 1.7,
-              color: "var(--text-muted)",
-            }}
-          >
-            YKS başarı sıranız ve puanınız, üniversite programlarının uygunluk risk etiketlerini hesaplamada kullanılır.
+          <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            YKS başarı sıranız ve puanınız, programların uygunluk etiketlerini hesaplamada kullanılır.
           </p>
         </div>
-        <span
-          style={{
-            display: "inline-flex",
-            width: "fit-content",
-            alignItems: "center",
-            gap: "0.5rem",
-            borderRadius: "9999px",
-            border: "1px solid var(--success-border)",
-            background: "var(--success-bg)",
-            padding: "0.375rem 0.875rem",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            color: "var(--success-text)",
-          }}
-        >
-          <span
-            style={{
-              width: "0.5rem",
-              height: "0.5rem",
-              borderRadius: "9999px",
-              background: "var(--success-text)",
-              animation: "pulse 2s ease-in-out infinite",
-            }}
-          />
-          Otomatik Kaydedildiği Alan
+
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
+          <CheckIcon size={14} className="text-[var(--success-text)]" />
+          <span>Değişiklikler tarayıcıda otomatik kaydedilir</span>
         </span>
       </header>
 
-      {/* Form */}
-      <section className="panel">
-        <div style={{ padding: "1.5rem" }}>
-          <div
-            style={{ display: "grid", gap: "0.875rem" }}
-            className="sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {/* Puan Türü */}
-            <Section>
-              <label className="form-label" htmlFor="score-type">Puan Türü</label>
-              <select
-                id="score-type"
-                value={profile.scoreType}
-                onChange={(e) => saveProfile({ ...profile, scoreType: e.target.value })}
-              >
-                <option>SAY</option>
-                <option>EA</option>
-                <option>SÖZ</option>
-                <option>DİL</option>
-                <option>TYT</option>
-              </select>
-            </Section>
-
-            {/* Başarı Sırası */}
-            <Section>
-              <label className="form-label" htmlFor="user-rank">Başarı Sıralamam</label>
-              <input
-                id="user-rank"
-                type="number"
-                className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                value={profile.rank}
-                onChange={(e) => saveProfile({ ...profile, rank: e.target.value })}
-                placeholder="Örn: 35054"
-                style={{ fontWeight: 600, color: "var(--primary-300)" }}
-              />
-            </Section>
-
-            {/* Puan */}
-            <Section>
-              <label className="form-label" htmlFor="user-score">Yerleştirme Puanım</label>
-              <input
-                id="user-score"
-                type="number"
-                className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                value={profile.score}
-                onChange={(e) => saveProfile({ ...profile, score: e.target.value })}
-                placeholder="Örn: 480.99"
-                style={{ fontWeight: 600 }}
-              />
-            </Section>
-
-            {/* Max tercih */}
-            <Section>
-              <label className="form-label" htmlFor="max-prefs">Maksimum Tercih</label>
-              <input
-                id="max-prefs"
-                type="number"
-                className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                min="1"
-                max="24"
-                value={profile.maxPrefs}
-                onChange={(e) =>
-                  saveProfile({
-                    ...profile,
-                    maxPrefs: Math.min(24, Math.max(1, Number(e.target.value) || 24)),
-                  })
-                }
-                style={{ fontWeight: 600 }}
-              />
-            </Section>
+      <section className="surface p-5 sm:p-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="surface-elevated flex flex-col gap-1.5 p-4">
+            <label className="form-label" htmlFor="score-type">
+              Puan türü
+            </label>
+            <select
+              id="score-type"
+              value={profile.scoreType}
+              onChange={(event) => saveProfile({ ...profile, scoreType: event.target.value })}
+            >
+              <option>SAY</option>
+              <option>EA</option>
+              <option>SÖZ</option>
+              <option>DİL</option>
+              <option>TYT</option>
+            </select>
           </div>
 
-          {/* Info callout */}
-          <div
-            style={{
-              marginTop: "1.25rem",
-              borderRadius: "var(--radius-lg)",
-              border: "1px solid var(--info-border)",
-              background: "var(--info-bg)",
-              padding: "1.125rem 1.25rem",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                color: "var(--info-text)",
-                fontWeight: 600,
-                fontSize: "0.9375rem",
-                marginBottom: "0.5rem",
-              }}
-            >
-              <span>💡</span>
-              <h2>Bu bilgiler nasıl kullanılıyor?</h2>
-            </div>
-            <p
-              style={{
-                maxWidth: "52rem",
-                fontSize: "0.8125rem",
-                lineHeight: 1.75,
-                color: "var(--text-secondary)",
-              }}
-            >
-              Girdiğiniz YKS başarı sırası, tercih etmek istediğiniz üniversite programlarının geçen yılki taban başarı sırasıyla otomatik olarak karşılaştırılır.
-              Böylece tercihleriniz <strong style={{ color: "var(--text-primary)" }}>İddialı</strong>,{" "}
-              <strong style={{ color: "var(--text-primary)" }}>Dengeli</strong> veya{" "}
-              <strong style={{ color: "var(--text-primary)" }}>Güvenli</strong> kategorilerine ayrılarak liste dengenizi optimize etmenize yardımcı olur.
-              Tüm bilgileriniz tamamen gizlidir ve sadece kendi tarayıcınızda (Local Storage) tutulur.
-            </p>
+          <div className="surface-elevated flex flex-col gap-1.5 p-4">
+            <label className="form-label" htmlFor="user-rank">
+              Başarı sıralamam
+            </label>
+            <input
+              id="user-rank"
+              type="number"
+              inputMode="numeric"
+              className="font-mono-num font-medium text-[var(--accent-text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              value={profile.rank}
+              onChange={(event) => saveProfile({ ...profile, rank: event.target.value })}
+              placeholder="35054"
+            />
+          </div>
+
+          <div className="surface-elevated flex flex-col gap-1.5 p-4">
+            <label className="form-label" htmlFor="user-score">
+              Yerleştirme puanım
+            </label>
+            <input
+              id="user-score"
+              type="number"
+              inputMode="decimal"
+              className="font-mono-num [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              value={profile.score}
+              onChange={(event) => saveProfile({ ...profile, score: event.target.value })}
+              placeholder="480.99"
+            />
+          </div>
+
+          <div className="surface-elevated flex flex-col gap-1.5 p-4">
+            <label className="form-label" htmlFor="max-prefs">
+              Maksimum tercih
+            </label>
+            <input
+              id="max-prefs"
+              type="number"
+              inputMode="numeric"
+              className="font-mono-num [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              min="1"
+              max="24"
+              value={profile.maxPrefs}
+              onChange={(event) =>
+                saveProfile({
+                  ...profile,
+                  maxPrefs: Math.min(24, Math.max(1, Number(event.target.value) || 24)),
+                })
+              }
+            />
           </div>
         </div>
+
+        {/* Risk thresholds reference */}
+        <div className="mt-5 grid gap-3 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-3">
+          {[
+            {
+              label: "İddialı",
+              color: "var(--warning-text)",
+              rule: "Sıralama oranı > %114",
+              desc: "Aday sıranız programın son taban sırasından daha gerideyse.",
+            },
+            {
+              label: "Dengeli",
+              color: "var(--accent-text)",
+              rule: "Sıralama oranı %87 – %114",
+              desc: "Aday sıranız programın son taban sırasına yakın aralıktaysa.",
+            },
+            {
+              label: "Güvenli",
+              color: "var(--success-text)",
+              rule: "Sıralama oranı < %87",
+              desc: "Aday sıranız programın son taban sırasından belirgin biçimde öndeyse.",
+            },
+          ].map(({ label, color, rule, desc }) => (
+            <div key={label} className="surface-elevated p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: color }}
+                  />
+                  {label}
+                </span>
+                <span className="font-mono-num text-[11px] text-[var(--text-muted)]">{rule}</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-4 text-xs text-[var(--text-muted)]">
+          Tüm profil ve tercih verileri yalnız kendi tarayıcınızda (Local Storage) saklanır.
+        </p>
       </section>
     </main>
   );

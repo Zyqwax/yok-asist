@@ -8,8 +8,8 @@ import {
   scoreTypeOf,
 } from "./program-utils.js";
 
-const FORECAST_YEAR = 2026;
-const HISTORY_YEARS = [2022, 2023, 2024, 2025];
+const FORECAST_YEAR = 2027;
+const HISTORY_YEARS = [2023, 2024, 2025, 2026];
 const PREFERENCE_COUNT_KEYS = [
   "toplamdaTercihEdenAdaySayisi",
   "toplamTercihEdenAdaySayisi",
@@ -43,7 +43,7 @@ function valueForYear(program, year, reader, explicitPrefixes = []) {
     if (direct !== null) return direct;
   }
 
-  const offset = guideYearOf(program) - 1 - year;
+  const offset = guideYearOf(program) - year;
   return offset >= 0 && offset <= 6 ? positive(reader(program, offset)) : null;
 }
 
@@ -109,11 +109,11 @@ function resistanceFor(rank) {
 }
 
 function quotaShock(latestRank, quotas) {
-  const quota2024 = quotas[2024];
-  const quota2025 = quotas[2025];
-  if (!quota2024 || !quota2025) return { ratio: null, adjustment: 0 };
+  const quotaPrev = quotas[2025];
+  const quotaLatest = quotas[2026];
+  if (!quotaPrev || !quotaLatest) return { ratio: null, adjustment: 0 };
 
-  const ratio = (quota2025 - quota2024) / quota2024;
+  const ratio = (quotaLatest - quotaPrev) / quotaPrev;
   if (ratio > 0.1) {
     return {
       ratio,
@@ -138,8 +138,8 @@ function popularityOf(program, peers, config) {
   const movements = (Array.isArray(peers) ? peers : [])
     .map((peer) => {
       const ranks = historicalRanks(peer);
-      return ranks[2024] && ranks[2025]
-        ? clamp((ranks[2024] - ranks[2025]) / ranks[2024], -0.5, 0.5)
+      return ranks[2025] && ranks[2026]
+        ? clamp((ranks[2025] - ranks[2026]) / ranks[2025], -0.5, 0.5)
         : null;
     })
     .filter((value) => value !== null);
@@ -166,12 +166,12 @@ function preferenceIntensityOf(program, quotas, placed, config) {
   }
 
   const preferenceCount = positive(pick(program, ...PREFERENCE_COUNT_KEYS));
-  if (preferenceCount !== null && quotas[2025]) {
-    return { ratio: preferenceCount / quotas[2025], source: "official", estimated: false };
+  if (preferenceCount !== null && quotas[2026]) {
+    return { ratio: preferenceCount / quotas[2026], source: "official", estimated: false };
   }
 
-  const hasFillData = Boolean(quotas[2025] && placed[2025]);
-  const fillRate = hasFillData ? clamp(placed[2025] / quotas[2025], 0, 1.1) : 0.9;
+  const hasFillData = Boolean(quotas[2026] && placed[2026]);
+  const fillRate = hasFillData ? clamp(placed[2026] / quotas[2026], 0, 1.1) : 0.9;
   const estimatedSignal = hasFillData ? clamp((fillRate - 0.9) * 5, -1, 1) : 0;
   const ratio = config.referenceCandidatesPerSeat
     * Math.pow(config.highLowRatio, estimatedSignal);
@@ -199,7 +199,7 @@ function examFactorFor(scoreType, config) {
 
 function fallbackRank(program, peers, scoreType, config) {
   const peerRanks = (Array.isArray(peers) ? peers : [])
-    .map((peer) => historicalRanks(peer)[2025])
+    .map((peer) => historicalRanks(peer)[2026])
     .filter((rank) => rank !== null);
   return median(peerRanks)
     || positive(pick(program, "minBasariSirasi", "min_basari_sirasi"))
@@ -316,14 +316,14 @@ function reasoningOf({
     ? " Canlı sorgu kullanılamadığı için hesaplama ekranda bulunan son YÖK kaydıyla tamamlandı."
     : "";
 
-  return `${firstSentence} 2025-2024 için ${quotaText}, ${popularityBasis}, ${intensityText} ve ÖSYM yıllık ortalamalarıyla kalibre edilen ${examFactor.toLocaleString("tr-TR")} sınav varsayımı düşük sıra esnekliğiyle birlikte uygulandı.${sourceSentence}`;
+  return `${firstSentence} 2026-2025 için ${quotaText}, ${popularityBasis}, ${intensityText} ve ÖSYM yıllık ortalamalarıyla kalibre edilen ${examFactor.toLocaleString("tr-TR")} sınav varsayımı düşük sıra esnekliğiyle birlikte uygulandı.${sourceSentence}`;
 }
 
 const dampImprovement = (adjustment, resistance) => adjustment < 0
   ? adjustment * resistance
   : adjustment;
 
-export function forecastRank2026(program, peers = [], factors) {
+export function forecastRank2027(program, peers = [], factors) {
   const ranks = historicalRanks(program);
   const quotas = historicalQuotas(program);
   const placed = historicalPlaced(program);
@@ -335,7 +335,7 @@ export function forecastRank2026(program, peers = [], factors) {
   const latestRank = latest?.rank
     || fallbackRank(program, peers, scoreType, factors.fallbackRankByScoreType);
   const fallbackUsed = !latest;
-  const latestYear = latest?.year || 2025;
+  const latestYear = latest?.year || 2026;
   const momentum = momentumOf(ranks, factors.momentumWeights);
   const resistance = resistanceFor(latestRank);
   const horizon = Math.max(1, FORECAST_YEAR - latestYear);
@@ -368,9 +368,9 @@ export function forecastRank2026(program, peers = [], factors) {
     resistance,
   );
   const predictedRaw = Math.max(1, beforeDifficulty + difficultyAdjustment);
-  const predictedRank2026 = roundRank(predictedRaw);
+  const predictedRank2027 = roundRank(predictedRaw);
   const rankCount = availableRanks.length;
-  const quotaCount = [quotas[2024], quotas[2025]].filter(Boolean).length;
+  const quotaCount = [quotas[2025], quotas[2026]].filter(Boolean).length;
   const margin = confidenceMargin({
     predicted: predictedRaw,
     latestRank,
@@ -380,15 +380,15 @@ export function forecastRank2026(program, peers = [], factors) {
     intensity,
     popularity,
   });
-  const step = roundingStep(predictedRank2026);
+  const step = roundingStep(predictedRank2027);
 
   return {
-    predictedRank2026,
+    predictedRank2027,
     confidenceInterval: {
       min: roundRank(Math.max(1, predictedRaw - margin), step),
       max: roundRank(predictedRaw + margin, step),
     },
-    trendStatus: trendStatus(latestRank, predictedRank2026),
+    trendStatus: trendStatus(latestRank, predictedRank2027),
     analysisReasoning: reasoningOf({
       rankCount,
       transitionCount: momentum.changes.length,

@@ -1,13 +1,13 @@
 import forecastFactors from "@/data/yks-forecast-factors.json";
 import { searchProgramGroup, searchPrograms } from "@/lib/yok-api-data";
-import { forecastRank2026 } from "@/lib/yks-forecast";
+import { forecastRank2027 } from "@/lib/yks-forecast";
 import { codeOf, num, pick, scoreTypeOf } from "@/lib/program-utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const validProgram = (value) => value && typeof value === "object" && !Array.isArray(value);
-const FORECAST_FIELD = /^(?:yil|kilavuzKodu|kilavuz_kodu|puanTuru|puan_turu|birimGrupId|birim_grup_id|minBasariSirasi|min_basari_sirasi|basariSirasi\d*|basari_sirasi_?\d*|rank_?\d*|kontenjan_?\d*|quota_?\d*|gkY?\d+|obkY?\d+|yerlesen_?\d*|yerlesenSayisi_?\d*|placed_?\d*|toplamdaTercihEdenAdaySayisi|toplamTercihEdenAdaySayisi|tercihEdenAdaySayisi|toplamTercihSayisi|tercihSayisi|birKontenjanaTalipOlanAdaySayisi|kontenjanBasinaTercihEden|tercihEdilmeYogunlugu|preferenceIntensity|sektorelPopulariteEndeksi|populariteEndeksi|sectorPopularityIndex)$/;
+const FORECAST_FIELD = /^(?:yil|kilavuzKodu|kilavuz_kodu|puanTuru|puan_turu|birimGrupId|birim_grup_id|minBasariSirasi|min_basari_sirasi|basariSirasi\d*|basari_sirasi_?\d*|rank_?\d*|kontenjan(?:Obs)?_?\d*|quota_?\d*|gkY?\d*|obkY?\d*|yerlesen_?\d*|yerlesenSayisi_?\d*|placed_?\d*|toplamdaTercihEdenAdaySayisi|toplamTercihEdenAdaySayisi|tercihEdenAdaySayisi|toplamTercihSayisi|tercihSayisi|birKontenjanaTalipOlanAdaySayisi|kontenjanBasinaTercihEden|tercihEdilmeYogunlugu|preferenceIntensity|sektorelPopulariteEndeksi|populariteEndeksi|sectorPopularityIndex)$/;
 
 function sanitizedFallback(value) {
   if (!validProgram(value)) return null;
@@ -65,7 +65,7 @@ export async function POST(request) {
     return Response.json({ message: "Program verisi okunamadı." }, { status: 422 });
   }
 
-  return Response.json(forecastRank2026(program, peers, forecastFactors), {
+  return Response.json(forecastRank2027(program, peers, forecastFactors), {
     headers: { "Cache-Control": "no-store" },
   });
 }
